@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.firecrawl/
+.env
+data/*.db
+data/*.db-journal
+data/*.db-wal
+*.egg-info/
+dist/
+build/
