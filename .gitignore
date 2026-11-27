@@ -4,6 +4,7 @@ __pycache__/
 *.pyo
 .pytest_cache/
 .firecrawl/
+.fastapicloud/
 .env
 data/*.db
 data/*.db-journal

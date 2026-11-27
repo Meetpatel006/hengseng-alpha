@@ -5,7 +5,7 @@ description = "HKEX & KRX multi-source social & news sentiment pipeline with n+1
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115.0",
+    "fastapi[standard]>=0.115.0",
     "uvicorn[standard]>=0.32.0",
     "pydantic>=2.9.0",
     "pydantic-settings>=2.6.0",
@@ -36,3 +36,6 @@ packages = ["src/hengseng"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.fastapi]
+entrypoint = "main:app"

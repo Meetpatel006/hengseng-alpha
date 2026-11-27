@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import tempfile
 from pathlib import Path
 from typing import Literal
 
@@ -168,8 +169,14 @@ class Settings(BaseSettings):
         p = Path(self.database_path)
         if not p.is_absolute():
             p = PROJECT_ROOT / p
-        p.parent.mkdir(parents=True, exist_ok=True)
-        return p
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            probe = p.parent / ".write_probe"
+            probe.touch(exist_ok=True)
+            probe.unlink(missing_ok=True)
+            return p
+        except OSError:
+            return Path(tempfile.gettempdir()) / "hengseng_sentiment.db"
 
 
 settings = Settings()

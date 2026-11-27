@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gzip
 import json
+import shutil
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -188,6 +190,7 @@ class Database:
     """Thread-safe lightweight SQLite repository."""
 
     def __init__(self, db_path: Optional[Path] = None) -> None:
+        self._explicit_path = db_path is not None
         self.db_path = db_path or settings.resolved_db_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -201,7 +204,29 @@ class Database:
         finally:
             conn.close()
 
+    def _maybe_hydrate_seed(self) -> None:
+        """Populate default runtime DB from bundled snapshot when running in fresh cloud containers."""
+        if self._explicit_path:
+            return
+        seed_gz = Path(__file__).resolve().parent / "seed_snapshot.db.gz"
+        if not seed_gz.exists():
+            return
+        needs_seed = not self.db_path.exists()
+        if not needs_seed:
+            try:
+                with self.connect() as conn:
+                    row = conn.execute("SELECT COUNT(*) FROM ticker_signals").fetchone()
+                    needs_seed = row is not None and int(row[0]) == 0
+            except sqlite3.Error:
+                needs_seed = True
+        if needs_seed:
+            tmp_target = self.db_path.with_suffix(".db.tmp")
+            with gzip.open(seed_gz, "rb") as src, open(tmp_target, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            tmp_target.replace(self.db_path)
+
     def init_db(self) -> None:
+        self._maybe_hydrate_seed()
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
             for asset in ASSET_UNIVERSE:
