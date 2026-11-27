@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HengSeng Sentiment Alpha Terminal</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">HengSeng Sentiment Alpha Terminal</span>
+        <span class="brand-sub">HKEX &amp; KRX Multi-Source Sentiment · n+1 Walk-Forward Forecast</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" id="exchangeSegmented" role="group" aria-label="Exchange Filter">
+        <button type="button" class="seg-btn active" data-exchange="ALL">ALL</button>
+        <button type="button" class="seg-btn" data-exchange="HKEX">HKEX</button>
+        <button type="button" class="seg-btn" data-exchange="KRX">KRX</button>
+      </div>
+
+      <div class="control-group">
+        <label for="sortBy">Sort</label>
+        <select id="sortBy" aria-label="Sort tickers">
+          <option value="mentions">Social Mentions</option>
+          <option value="sentiment">Sentiment Score</option>
+          <option value="direction">Direction</option>
+          <option value="return">n+1 Return %</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-refresh" id="refreshBtn">
+        <svg class="icon-spin-target" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+          <polyline points="21 3 21 9 15 9"></polyline>
+        </svg>
+        <span>Refresh Live</span>
+      </button>
+
+      <div class="run-pill" id="runPill" title="Latest ingestion &amp; model run">--</div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="main">
+    <div class="loading" id="loadingMsg">Loading market &amp; sentiment telemetry...</div>
+
+    <!-- EXECUTIVE KPI STRIP -->
+    <section class="kpi-strip" id="kpiStrip" style="display:none"></section>
+
+    <!-- HERO TERMINAL WORKSPACE: LIVE CANDLESTICK CHART + ALPHA SIGNALS -->
+    <section class="hero-terminal" id="heroTerminal" style="display:none">
+      <div class="hero-chart-card">
+        <div class="hero-ticker-strip" id="heroTickerStrip"></div>
+        <div class="hero-chart-head">
+          <div class="hero-quote-block" id="heroQuoteBlock"></div>
+          <div class="hero-chart-actions">
+            <div class="tf-toggle" id="heroTfToggle">
+              <button type="button" class="tf-btn active" data-tf="1d">1D</button>
+              <button type="button" class="tf-btn" data-tf="60m">60M</button>
+            </div>
+            <button type="button" class="btn-inspect" id="heroInspectBtn">Inspect Posts &amp; OOS</button>
+          </div>
+        </div>
+        <div class="ohlc-hud" id="heroOhlcHud">Hover chart for OHLCV readout</div>
+        <canvas id="heroPriceChart" style="width:100%"></canvas>
+      </div>
+
+      <div class="hero-side-card" id="heroSideCard"></div>
+    </section>
+
+    <!-- EXCHANGE RANKED TABLES -->
+    <div id="exchangeSections"></div>
+
+    <!-- OOS VALIDATION MATRIX -->
+    <section class="validation-section" id="validationSection" style="display:none">
+      <div class="section-header-bar">
+        <div>
+          <h2 class="section-title">Out-of-Sample Walk-Forward Validation Matrix</h2>
+          <p class="section-sub">Expanding-window purged validation comparing Sentiment+Technical Ensemble against Technical-Only Ridge &amp; Naive Random Walk</p>
+        </div>
+      </div>
+      <div id="validationContent"></div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER DEEP DIVE DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" style="display:none"></div>
+  <aside class="deep-dive" id="deepDive" style="display:none" aria-label="Ticker Deep Dive">
+    <div class="deep-dive-header">
+      <div class="dd-head-left">
+        <span class="dd-ticker-badge" id="deepDiveTicker">--</span>
+        <span class="dd-head-meta" id="deepDiveSub"></span>
+      </div>
+      <button type="button" class="btn-close" id="closeDrawerBtn" aria-label="Close panel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Close</span>
+      </button>
+    </div>
+    <div class="deep-dive-body" id="deepDiveBody"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
